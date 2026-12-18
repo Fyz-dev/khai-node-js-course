@@ -1,29 +1,17 @@
 const express = require("express");
+const productRoutes = require("./src/product.routes");
+const { logRequest } = require("./src/middleware");
+const { errorResponder } = require("./src/error.middleware");
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-const port = 3000;
+app.use(express.json());
+app.use(logRequest);
+app.use(productRoutes);
 
-const products = [
-  { id: 1, name: "Product 1", brand: "Brand A" },
-  { id: 2, name: "Product 2", brand: "Brand B" },
-  { id: 3, name: "Product 3", brand: "Brand A" },
-];
+app.use(errorResponder);
 
-app.get("/", (request, response) => {
-  response.send("response for GET request");
-});
-
-app.get("/products/:brand", (req, res) => {
-  const { brand } = req.params;
-
-  const filteredProducts = products.filter(
-    (product) => product.brand === brand,
-  );
-
-  res.json(filteredProducts);
-});
-
-app.listen(port, () => {
-  console.log(`Server started at http://localhost:${port}/`);
+app.listen(PORT, () => {
+  console.log(`Server listening at http://localhost:${PORT}`);
 });
